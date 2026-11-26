@@ -2,6 +2,8 @@
 
 在 AutoDL 或其他 Linux SSH 终端里，通过一个中文菜单管理 Mihomo 订阅和节点、验证网络、安装和启动 Codex。代理监听本机 `127.0.0.1:7890`。适用于没有 TUN 设备或 systemd 的容器。
 
+![Codex VPN 终端首页，含代理状态、当前出口与命令栏](docs/terminal.png)
+
 ## 安装
 
 需要 Python 3.8+（含标准库 curses）、Bash、curl 7.71+ 和 Git。首次下载代码需要能访问 GitHub。
@@ -14,6 +16,10 @@ bash install.sh
 ```
 
 如果 `~/.local/bin` 已在 PATH 中，直接输入 `codex-vpn-tui` 即可。更新时在克隆的目录中运行 `git pull --ff-only` 和 `bash install.sh`。
+
+## 键盘操作
+
+首页按方向键选择常用操作，或输入斜杠命令并按 Enter。例如，`/nodes` 打开节点列表，`/check` 测试网站连接。单独输入 `/` 会显示全部命令，输入中文动作名称也能筛选。节点列表按 `/` 就地搜索，Esc 清除筛选，再按一次返回。终端设置了 `NO_COLOR` 时使用单色显示。
 
 ## 第一次使用
 
