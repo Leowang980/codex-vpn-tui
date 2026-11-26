@@ -9,6 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+BRAND = "Harness Dock"
+
+
 @dataclass(frozen=True)
 class Command:
     name: str
@@ -120,12 +123,12 @@ class Screen:
         state = "● 代理在线" if online else "○ 代理离线"
         color = "good" if online else "muted"
         if self.h < 18:
-            self.put(0, 0, "❯_ Codex VPN", "accent")
-            self.put(0, max(15, self.w - width(state)), state, color)
+            self.put(0, 0, "❯_ " + BRAND, "accent", max(0, self.w - width(state) - 1))
+            self.put(0, max(0, self.w - width(state)), state, color)
             self.put(1, 0, node or directory, "muted")
             return 2
         if self.w < 56:
-            self.put(1, 0, "❯_ Codex VPN", "accent")
+            self.put(1, 0, "❯_ " + BRAND, "accent", max(0, self.w - width(state) - 1))
             self.put(1, self.w - width(state), state, color)
             self.put(2, 0, directory, "muted", tail=True)
             self.put(3, 0, node or f"127.0.0.1:{port}", "plain")
@@ -139,7 +142,7 @@ class Screen:
             self.put(y, 0, "│", "accent")
             self.put(y, self.w - 1, "│", "accent")
             self.put(y, 4, mark, "accent")
-        self.put(top + 2, 16, "Codex VPN", "title")
+        self.put(top + 2, 16, BRAND, "title")
         self.put(top + 3, 16, directory, "muted", middle - 18, tail=True)
         self.put(top + 1, middle + 2, state, color)
         self.put(top + 2, middle + 2, f"127.0.0.1:{port}", "muted")
@@ -148,8 +151,8 @@ class Screen:
 
     def heading(self, title):
         self.put(0, 0, "❯_", "accent")
-        self.put(0, 4, "Codex VPN", "title")
-        self.put(0, 15, "/ " + title, "muted")
+        self.put(0, 4, BRAND, "title")
+        self.put(0, 4 + width(BRAND) + 2, "/ " + title, "muted")
         self.rule(1)
 
     def prompt(self, y, value, hint):

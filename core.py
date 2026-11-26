@@ -81,7 +81,7 @@ class Service:
         self.sock = self.dir / "controller.sock"
         self.port = port
         self._child = None
-        self.bin_dir = Path.home() / ".local/share/codex-vpn-tui/bin"
+        self.bin_dir = Path.home() / ".local/share/harness-dock/bin"
 
     def api(self, endpoint, *args, **kwargs):
         return api_at(self.sock, endpoint, *args, **kwargs)
@@ -93,8 +93,11 @@ class Service:
             return False
 
     def binary(self):
-        managed = self.bin_dir / "mihomo"
-        return str(managed) if managed.is_file() else shutil.which("mihomo")
+        legacy = Path.home() / ".local/share/codex-vpn-tui/bin/mihomo"
+        for candidate in (self.bin_dir / "mihomo", legacy):
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                return str(candidate)
+        return shutil.which("mihomo")
 
     def install_core(self):
         binary = self.binary()

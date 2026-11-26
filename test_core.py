@@ -51,6 +51,25 @@ class Integration(unittest.TestCase):
         self.assertFalse(self.svc.config.exists())
 
 
+class InstallationTests(unittest.TestCase):
+    def test_upgrade_keeps_existing_core_and_old_launcher(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"HOME": tmp}):
+            home = Path(tmp)
+            old_core = home / ".local/share/codex-vpn-tui/bin/mihomo"
+            old_core.parent.mkdir(parents=True)
+            old_core.touch(mode=0o755)
+            old_launcher = home / ".local/bin/codex-vpn-tui"
+            old_launcher.parent.mkdir(parents=True)
+            old_launcher.write_text("#!/bin/sh\nexit 1\n")
+            installer = Path(__file__).resolve().with_name("install.sh")
+            for _ in range(2):
+                subprocess.run(["bash", str(installer)], check=True, capture_output=True)
+            new_launcher = old_launcher.with_name("harness-dock")
+            self.assertEqual(old_launcher.resolve(), new_launcher)
+            self.assertTrue(os.access(new_launcher, os.X_OK))
+            self.assertEqual(Service().binary(), str(old_core))
+
+
 class LaunchTests(unittest.TestCase):
     def test_only_child_uses_new_proxy_and_bypasses_shared_daemon(self):
         from app import external

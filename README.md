@@ -1,21 +1,23 @@
-# Codex VPN TUI
+# Harness Dock
 
 在 AutoDL 或其他 Linux SSH 终端里，通过一个中文菜单管理 Mihomo 订阅和节点、验证网络、安装和启动 Codex。代理监听本机 `127.0.0.1:7890`。适用于没有 TUN 设备或 systemd 的容器。
 
-![Codex VPN 终端首页，含代理状态、当前出口与命令栏](docs/terminal.png)
+![Harness Dock 终端首页，含代理状态、当前出口与命令栏](docs/terminal.png)
 
 ## 安装
 
 需要 Python 3.8+（含标准库 curses）、Bash、curl 7.71+ 和 Git。首次下载代码需要能访问 GitHub。
 
 ```bash
-git clone https://github.com/Leowang980/codex-vpn-tui.git
-cd codex-vpn-tui
+git clone https://github.com/Leowang980/codex-vpn-tui.git harness-dock
+cd harness-dock
 bash install.sh
-~/.local/bin/codex-vpn-tui
+~/.local/bin/harness-dock
 ```
 
-如果 `~/.local/bin` 已在 PATH 中，直接输入 `codex-vpn-tui` 即可。更新时在克隆的目录中运行 `git pull --ff-only` 和 `bash install.sh`。
+如果 `~/.local/bin` 已在 PATH 中，直接输入 `harness-dock` 即可。更新时在克隆的目录中运行 `git pull --ff-only` 和 `bash install.sh`。
+
+从旧版升级后，原命令 `codex-vpn-tui` 也会打开 Harness Dock。已有 Mihomo 核心和 `~/.config/mihomo/` 下的订阅、配置会继续使用。
 
 ## 键盘操作
 
@@ -30,6 +32,8 @@ bash install.sh
 5. **启动 Codex**。Codex 接管当前终端。退出 Codex 后回到菜单，按 `q` 退出面板。之后在项目目录中打开面板即可继续使用。
 
 ## 运行行为
+
+面板显示「代理在线」表示本机 Mihomo 控制接口可用。应用将请求发往 `127.0.0.1:7890` 后，Mihomo 会通过所选出口转发。要验证出口的实际连通性，可运行 `/check`。
 
 | 项目 | 行为 |
 | --- | --- |

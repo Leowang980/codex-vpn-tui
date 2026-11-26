@@ -149,7 +149,7 @@ def external(action, svc):
 
 def main():
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        sys.exit("请在交互式终端中运行 codex-vpn-tui")
+        sys.exit("请在交互式终端中运行 harness-dock")
     locale.setlocale(locale.LC_ALL, "")
     svc = Service()
     app = App(svc)
