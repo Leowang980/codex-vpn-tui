@@ -1,0 +1,70 @@
+import json
+import os
+import shutil
+import socket
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from core import Service
+
+
+@unittest.skipUnless(shutil.which("mihomo"), "requires mihomo on PATH")
+class Integration(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        folder = Path(self.tmp.name)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        self.svc = Service(folder / "mihomo", port)
+        self.addCleanup(self.svc.stop)
+        self.sample = folder / "test.yaml"
+        self.sample.write_text(json.dumps({"proxies": [
+            {"name": n, "type": "http", "server": "127.0.0.1", "port": 9}
+            for n in ("Test A", "Test B")
+        ]}))
+
+    def test_subscription_switch_restart_and_invalid_replacement(self):
+        self.svc.import_subscription(local=self.sample)
+        self.assertEqual(self.svc.group()["all"], ["Test A", "Test B"])
+        self.svc.select("Test B")
+        self.svc.stop()
+        self.svc.start()
+        self.assertEqual(self.svc.group()["now"], "Test B")
+        before = self.svc.config.read_bytes()
+        self.sample.write_text("<html>not a subscription</html>")
+        with self.assertRaises((RuntimeError, ValueError)):
+            self.svc.import_subscription(local=self.sample)
+        self.assertEqual(self.svc.config.read_bytes(), before)
+        self.assertEqual(self.svc.group()["now"], "Test B")
+        self.assertEqual(len(list((self.svc.dir / "providers").glob("tui-*.yaml"))), 1)
+
+    def test_bad_first_import_leaves_no_service(self):
+        self.sample.write_text("proxies: []")
+        with self.assertRaises((RuntimeError, ValueError)):
+            self.svc.import_subscription(local=self.sample)
+        self.assertFalse(self.svc.running())
+        self.assertFalse(self.svc.config.exists())
+
+
+class LaunchTests(unittest.TestCase):
+    def test_only_child_uses_new_proxy_and_bypasses_shared_daemon(self):
+        from app import external
+        original = os.environ.copy()
+        svc = Service()
+        with patch("app.shutil.which", return_value="/bin/codex"), patch("app.subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0)
+            external("启动 Codex", svc)
+            args, kwargs = run.call_args
+        self.assertEqual(args[0], ["/bin/codex", "--no-daemon"])
+        for key in ("http_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+            self.assertEqual(kwargs["env"][key], "http://127.0.0.1:7890")
+        self.assertEqual(original, os.environ)
+
+
+if __name__ == "__main__":
+    unittest.main()
