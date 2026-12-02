@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive terminal for a per-user Mihomo proxy and Codex CLI."""
+"""Interactive terminal for a per-user Mihomo proxy, Codex CLI, and Antigravity CLI."""
 import curses
 import http.client
 import locale
@@ -15,7 +15,9 @@ from core import Service
 from screen import COMMAND_MAP, Row, field, home, picker, styles, working
 
 def site_tests(svc):
-    urls = [("OpenAI", "https://api.openai.com/v1/models"), ("GitHub", "https://api.github.com/"),
+    urls = [("OpenAI", "https://api.openai.com/v1/models"),
+            ("Antigravity", "https://antigravity.google/"),
+            ("GitHub", "https://api.github.com/"),
             ("arXiv", "https://arxiv.org/abs/2106.09685"),
             ("Hugging Face", "https://huggingface.co/api/models/google-bert/bert-base-uncased")]
     def check(pair):
@@ -72,7 +74,7 @@ class App:
                 else:
                     if not online:
                         working(win, ink, "启动代理", self.svc.start)
-                    if command in ("codex", "login", "install"):
+                    if command in ("codex", "agy", "login", "install", "install-agy"):
                         return COMMAND_MAP[command].label
                     if command == "start":
                         self.notice = "代理已就绪"
@@ -123,18 +125,29 @@ class App:
             self.delays.clear()
 
 
+def run_installer(url, shell, env):
+    # Both fetching and running the official installer use the selected proxy.
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "install.sh"
+        r = subprocess.run(["curl", "-qfsSL", "--proto", "=https", "--proto-redir", "=https",
+                            "--max-time", "60", "-o", str(target), url], env=env)
+        if r.returncode:
+            return f"官方安装器下载失败（curl {r.returncode}）"
+        result = subprocess.run([shell, str(target)], env=env)
+    return "操作已结束" if result.returncode == 0 else f"命令退出码 {result.returncode}"
+
+
 def external(action, svc):
     env = svc.proxy_env()
     if action == "安装或更新 Codex":
-        # Both fetching and running the official installer use the selected proxy.
-        with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "install.sh"
-            r = subprocess.run(["curl", "-qfsSL", "--proto", "=https", "--proto-redir", "=https",
-                                "--max-time", "60", "-o", str(target),
-                                "https://chatgpt.com/codex/install.sh"], env=env)
-            if r.returncode:
-                return f"官方安装器下载失败（curl {r.returncode}）"
-            result = subprocess.run(["sh", str(target)], env=env)
+        return run_installer("https://chatgpt.com/codex/install.sh", "sh", env)
+    if action == "安装或更新 Antigravity":
+        return run_installer("https://antigravity.google/cli/install.sh", "bash", env)
+    if action == "启动 Antigravity":
+        exe = shutil.which("agy", path=env["PATH"])
+        if not exe:
+            return "请先选择「安装或更新 Antigravity」"
+        result = subprocess.run([exe], env=env)
     else:
         exe = shutil.which("codex", path=env["PATH"])
         if not exe:

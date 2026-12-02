@@ -19,12 +19,13 @@ class Command:
 
 
 COMMANDS = (
-    Command("codex", "启动 Codex"), Command("nodes", "选择节点"),
-    Command("latency", "测试节点延时"), Command("check", "测试网站连接"),
-    Command("import", "导入订阅"), Command("refresh", "更新订阅"),
-    Command("start", "启动代理"), Command("stop", "停止代理"),
-    Command("core", "安装 Mihomo"), Command("install", "安装或更新 Codex"),
-    Command("login", "登录 Codex"), Command("quit", "退出"),
+    Command("codex", "启动 Codex"), Command("agy", "启动 Antigravity"),
+    Command("nodes", "选择节点"), Command("latency", "测试节点延时"),
+    Command("check", "测试网站连接"), Command("import", "导入订阅"),
+    Command("refresh", "更新订阅"), Command("start", "启动代理"),
+    Command("stop", "停止代理"), Command("core", "安装 Mihomo"),
+    Command("install", "安装或更新 Codex"), Command("login", "登录 Codex"),
+    Command("install-agy", "安装或更新 Antigravity"), Command("quit", "退出"),
 )
 COMMAND_MAP = {c.name: c for c in COMMANDS}
 ENTER = ("\n", "\r", curses.KEY_ENTER)
@@ -195,7 +196,7 @@ def home(win, ink, online, port, node, selected, notice, problem=False):
     if directory == base or directory.startswith(base + "/"):
         directory = "~" + directory[len(base):]
     query = None
-    common = ["codex", "nodes", "check", "import", ""]
+    common = ["codex", "agy", "nodes", "check", "import", ""]
     choices = common if selected in common else list(COMMAND_MAP)
     if choices is not common:
         query = ""

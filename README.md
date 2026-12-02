@@ -1,6 +1,6 @@
 # Harness Dock
 
-在 AutoDL 或其他 Linux SSH 终端里，通过一个中文菜单管理 Mihomo 订阅和节点、验证网络、安装和启动 Codex。代理监听本机 `127.0.0.1:7890`。适用于没有 TUN 设备或 systemd 的容器。
+在 AutoDL 或其他 Linux SSH 终端里，通过一个中文菜单管理 Mihomo 订阅和节点、验证网络、安装和启动 Codex 与 Antigravity CLI（`agy`）。代理监听本机 `127.0.0.1:7890`。适用于没有 TUN 设备或 systemd 的容器。
 
 ![Harness Dock 终端首页，含代理状态、当前出口与命令栏](docs/terminal.png)
 
@@ -27,9 +27,9 @@ bash install.sh
 
 1. **导入订阅**。粘贴 Clash/Mihomo 格式的 HTTPS 订阅链接，或选择本地订阅文件。链接输入时会隐藏。程序会复用已安装的 Mihomo，或者在 Linux x86_64 上从官方发行版下载并校验固定版本的核心。
 2. **选择节点**。用方向键选中节点，按 Enter 切换。输入 `/` 可以按名称筛选。**测试节点延时** 会批量测量经各个节点访问测试地址的时间，并显示可选择的结果。
-3. **测试网站连接**。面板经当前节点检查 OpenAI、GitHub、arXiv 和 Hugging Face，显示 HTTP 状态和耗时。OpenAI 的未登录接口返回 401 表示服务可达，账号登录和模型可用性需实际发起 Codex 请求确认。
-4. **安装或更新 Codex → 登录 Codex**。安装器来自 OpenAI；设备码登录按屏幕提示在浏览器完成。已有支持 `--no-daemon` 的 Codex 可以直接使用。
-5. **启动 Codex**。Codex 接管当前终端。退出 Codex 后回到菜单，按 `q` 退出面板。之后在项目目录中打开面板即可继续使用。
+3. **测试网站连接**。面板经当前节点检查 OpenAI、Antigravity、GitHub、arXiv 和 Hugging Face，显示 HTTP 状态和耗时。OpenAI 的未登录接口返回 401 表示服务可达，账号登录和模型可用性需实际发起请求确认。
+4. **安装或更新 Codex / Antigravity**。Codex 安装器来自 OpenAI，设备码登录按屏幕提示在浏览器完成；Antigravity CLI（`agy`）安装器来自 Google，首次启动 `agy` 时按屏幕提示完成登录。已有支持 `--no-daemon` 的 Codex 或已安装的 `agy` 可以直接使用。
+5. **启动 Codex / Antigravity**。对应 CLI 接管当前终端。退出后回到菜单，按 `q` 退出面板。之后在项目目录中打开面板即可继续使用。
 
 ## 运行行为
 
@@ -37,7 +37,7 @@ bash install.sh
 
 | 项目 | 行为 |
 | --- | --- |
-| 代理范围 | 启动 Codex 和联网测试时设置子进程的 HTTP、HTTPS 代理。普通终端保持自己的网络设置。 |
+| 代理范围 | 启动 Codex、Antigravity 和联网测试时设置子进程的 HTTP、HTTPS 代理。普通终端保持自己的网络设置。 |
 | 后台服务 | 请求 Codex 使用 `--no-daemon`，避免复用走旧 SSH 转发的共享 Codex 后台服务。Mihomo 独立运行，面板退出后可继续使用。 |
 | 订阅更新 | HTTPS 订阅每 24 小时自动更新，也可从菜单手动刷新。本地文件导入的是一份快照，可通过重新导入更新。 |
 | 节点选择 | 每次测速由用户触发。手动选择组会保留所选出口，测速完成后可以决定是否切换。 |
@@ -54,4 +54,4 @@ python3 -m unittest -v
 
 安装 Mihomo 后，集成测试会在临时目录和随机本机端口上启动独立实例，验证节点切换、重启恢复和无效订阅回滚。测试使用虚构节点。
 
-项目使用 [Mihomo 官方核心 v1.19.34](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34) 和 [OpenAI 官方 Codex CLI 安装器](https://developers.openai.com/codex/cli/)。
+项目使用 [Mihomo 官方核心 v1.19.34](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34)、[OpenAI 官方 Codex CLI 安装器](https://developers.openai.com/codex/cli/) 和 [Google Antigravity CLI 官方安装器](https://antigravity.google/docs/getting-started)。

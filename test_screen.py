@@ -45,6 +45,12 @@ class ScreenTests(unittest.TestCase):
                 self.assertEqual(home(term, INK, True, 7890, "新加坡", "codex", ""), "latency")
                 self.assertTrue(any("没有匹配的命令" in f for f in term.frames))
 
+    def test_home_supports_agy_and_install_agy_commands(self):
+        term = Terminal([curses.KEY_DOWN, "\r"])
+        self.assertEqual(home(term, INK, True, 7890, "新加坡", "codex", ""), "agy")
+        term = Terminal([*"/install-agy", "\r"])
+        self.assertEqual(home(term, INK, True, 7890, "新加坡", "codex", ""), "install-agy")
+
     def test_current_node_search_with_q_and_cancel(self):
         rows = [Row("当前", current=True), Row("queue"), Row("日本")]
         term = Terminal(["/", "q", "\r"])

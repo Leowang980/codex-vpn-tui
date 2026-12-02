@@ -84,6 +84,35 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(kwargs["env"][key], "http://127.0.0.1:7890")
         self.assertEqual(original, os.environ)
 
+    def test_agy_uses_proxy_env_and_handles_missing_binary(self):
+        from app import external
+        original = os.environ.copy()
+        svc = Service()
+        with patch("app.shutil.which", return_value="/bin/agy"), patch("app.subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0)
+            self.assertEqual(external("启动 Antigravity", svc), "操作已结束")
+            args, kwargs = run.call_args
+        self.assertEqual(args[0], ["/bin/agy"])
+        for key in ("http_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+            self.assertEqual(kwargs["env"][key], "http://127.0.0.1:7890")
+        self.assertEqual(original, os.environ)
+        with patch("app.shutil.which", return_value=None):
+            self.assertEqual(external("启动 Antigravity", svc), "请先选择「安装或更新 Antigravity」")
+
+    def test_agy_installer_uses_official_script_via_proxy(self):
+        from app import external
+        svc = Service()
+        with patch("app.subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0)
+            self.assertEqual(external("安装或更新 Antigravity", svc), "操作已结束")
+            self.assertEqual(run.call_count, 2)
+            download_args, download_kwargs = run.call_args_list[0]
+            install_args, install_kwargs = run.call_args_list[1]
+        self.assertEqual(download_args[0][-1], "https://antigravity.google/cli/install.sh")
+        self.assertEqual(install_args[0][0], "bash")
+        self.assertEqual(download_kwargs["env"]["HTTPS_PROXY"], "http://127.0.0.1:7890")
+        self.assertEqual(install_kwargs["env"]["HTTPS_PROXY"], "http://127.0.0.1:7890")
+
 
 if __name__ == "__main__":
     unittest.main()
