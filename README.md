@@ -29,7 +29,7 @@ bash install.sh
 2. **选择节点**。用方向键选中节点，按 Enter 切换。输入 `/` 可以按名称筛选。**测试节点延时** 会批量测量经各个节点访问测试地址的时间，并显示可选择的结果。
 3. **测试网站连接**。面板经当前节点检查 OpenAI、Antigravity、GitHub、arXiv 和 Hugging Face，显示 HTTP 状态和耗时。OpenAI 的未登录接口返回 401 表示服务可达，账号登录和模型可用性需实际发起请求确认。
 4. **安装或更新 Codex / Antigravity**。Codex 安装器来自 OpenAI，设备码登录按屏幕提示在浏览器完成；Antigravity CLI（`agy`）安装器来自 Google，首次启动 `agy` 时按屏幕提示完成登录。已有支持 `--no-daemon` 的 Codex 或已安装的 `agy` 可以直接使用。
-5. **启动 Codex / Antigravity**。对应 CLI 接管当前终端。退出后回到菜单，按 `q` 退出面板。之后在项目目录中打开面板即可继续使用。
+5. **启动 Codex / Antigravity**。选择 `/agy` 时可在「标准模式」与「跳过权限确认」（`--dangerously-skip-permissions`）之间二选一；对应 CLI 接管当前终端。退出后回到菜单，按 `q` 退出面板。之后在项目目录中打开面板即可继续使用。
 
 ## 运行行为
 

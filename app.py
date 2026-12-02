@@ -41,6 +41,7 @@ class App:
         self.notice = "" if svc.config.exists() else "首次使用请先导入订阅，所需代理核心会自动安装"
         self.command = "codex" if svc.config.exists() else "import"
         self.problem = False
+        self.agy_mode = 0
 
     def run(self, win):
         try:
@@ -71,10 +72,23 @@ class App:
                     if picker(win, ink, "停止代理", [Row("返回"), Row("停止代理")],
                               note="使用这个代理的程序将断开连接。") == 1:
                         self.notice = self.svc.stop()
+                elif command == "agy":
+                    mode = picker(
+                        win, ink, "启动 Antigravity",
+                        [Row("标准模式", "默认权限确认"), Row("跳过权限确认", "--dangerously-skip-permissions")],
+                        initial=self.agy_mode,
+                        note="跳过权限确认将自动批准所有工具执行请求。",
+                    )
+                    if mode is None:
+                        continue
+                    self.agy_mode = mode
+                    if not online:
+                        working(win, ink, "启动代理", self.svc.start)
+                    return "启动 Antigravity" if mode == 0 else "启动 Antigravity（跳过权限确认）"
                 else:
                     if not online:
                         working(win, ink, "启动代理", self.svc.start)
-                    if command in ("codex", "agy", "login", "install", "install-agy"):
+                    if command in ("codex", "login", "install", "install-agy"):
                         return COMMAND_MAP[command].label
                     if command == "start":
                         self.notice = "代理已就绪"
@@ -143,11 +157,12 @@ def external(action, svc):
         return run_installer("https://chatgpt.com/codex/install.sh", "sh", env)
     if action == "安装或更新 Antigravity":
         return run_installer("https://antigravity.google/cli/install.sh", "bash", env)
-    if action == "启动 Antigravity":
+    if action in ("启动 Antigravity", "启动 Antigravity（跳过权限确认）"):
         exe = shutil.which("agy", path=env["PATH"])
         if not exe:
             return "请先选择「安装或更新 Antigravity」"
-        result = subprocess.run([exe], env=env)
+        args = [exe] if action == "启动 Antigravity" else [exe, "--dangerously-skip-permissions"]
+        result = subprocess.run(args, env=env)
     else:
         exe = shutil.which("codex", path=env["PATH"])
         if not exe:

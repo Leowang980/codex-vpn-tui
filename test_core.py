@@ -96,8 +96,48 @@ class LaunchTests(unittest.TestCase):
         for key in ("http_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
             self.assertEqual(kwargs["env"][key], "http://127.0.0.1:7890")
         self.assertEqual(original, os.environ)
+        with patch("app.shutil.which", return_value="/bin/agy"), patch("app.subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0)
+            self.assertEqual(external("启动 Antigravity（跳过权限确认）", svc), "操作已结束")
+            args, kwargs = run.call_args
+        self.assertEqual(args[0], ["/bin/agy", "--dangerously-skip-permissions"])
+        for key in ("http_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+            self.assertEqual(kwargs["env"][key], "http://127.0.0.1:7890")
         with patch("app.shutil.which", return_value=None):
             self.assertEqual(external("启动 Antigravity", svc), "请先选择「安装或更新 Antigravity」")
+            self.assertEqual(external("启动 Antigravity（跳过权限确认）", svc), "请先选择「安装或更新 Antigravity」")
+
+    def test_app_agy_mode_picker_and_cancel(self):
+        import curses
+        import app as app_mod
+        from test_screen import INK, Terminal
+
+        class AppTerminal(Terminal):
+            def keypad(self, flag):
+                pass
+
+        with tempfile.TemporaryDirectory() as tmp:
+            svc = Service(Path(tmp))
+            svc.config.write_text("{}")
+            with (patch.object(svc, "running", return_value=True),
+                  patch.object(svc, "group", return_value={"now": "SG", "all": ["SG"]}),
+                  patch.object(app_mod, "styles", return_value=INK),
+                  patch.object(app_mod.curses, "curs_set"),
+                  patch.object(app_mod.curses, "set_escdelay", create=True)):
+                app = app_mod.App(svc)
+                cancel_term = AppTerminal([curses.KEY_DOWN, "\r", "\x1b", "q"])
+                self.assertIsNone(app.run(cancel_term))
+                self.assertEqual(app.agy_mode, 0)
+                self.assertTrue(any("跳过权限确认" in line for f in cancel_term.frames for line in f))
+                self.assertTrue(any("常用操作" in line for line in cancel_term.frames[-1]))
+
+                app = app_mod.App(svc)
+                pick_term = AppTerminal([curses.KEY_DOWN, "\r", curses.KEY_DOWN, "\r"])
+                self.assertEqual(app.run(pick_term), "启动 Antigravity（跳过权限确认）")
+                self.assertEqual(app.agy_mode, 1)
+
+                remember_term = AppTerminal(["\r", "\r"])
+                self.assertEqual(app.run(remember_term), "启动 Antigravity（跳过权限确认）")
 
     def test_agy_installer_uses_official_script_via_proxy(self):
         from app import external
